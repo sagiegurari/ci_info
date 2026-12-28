@@ -1,5 +1,9 @@
 ## CHANGELOG
 
+### v0.14.16 (2026-12-28)
+
+* Maintenance - Upgrade dependencies
+
 ### v0.14.15 (2025-11-01)
 
 * Add iter feature to enable Vendor enum iteration #21 (thanks @ivan23kor)
