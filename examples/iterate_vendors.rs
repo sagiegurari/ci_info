@@ -1,3 +1,4 @@
+#[cfg(feature = "iter")]
 use ci_info::types::Vendor;
 #[cfg(feature = "iter")]
 use strum::IntoEnumIterator;
