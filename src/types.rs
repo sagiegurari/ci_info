@@ -16,6 +16,8 @@ pub enum Vendor {
     /// CI vendor
     Agola,
     /// CI vendor
+    Alpic,
+    /// CI vendor
     AppCenter,
     /// CI vendor
     AppCircle,
@@ -36,9 +38,15 @@ pub enum Vendor {
     /// CI vendor
     Buildkite,
     /// CI vendor
+    CapawesomeCloud,
+    /// CI vendor
     CircleCI,
     /// CI vendor
     CirrusCI,
+    /// CI vendor
+    CloudflarePages,
+    /// CI vendor
+    CloudflareWorkers,
     /// CI vendor
     Codefresh,
     /// CI vendor
@@ -51,6 +59,8 @@ pub enum Vendor {
     DSARI,
     /// CI vendor
     EARTHLY,
+    /// CI vendor
+    ExpoApplicationServices,
     /// CI vendor
     FlowCI,
     /// CI vendor
@@ -86,7 +96,11 @@ pub enum Vendor {
     /// CI vendor
     Prow,
     /// CI vendor
+    ReleaseHub,
+    /// CI vendor
     Render,
+    /// CI vendor
+    RWX,
     /// CI vendor
     SailCI,
     /// CI vendor
