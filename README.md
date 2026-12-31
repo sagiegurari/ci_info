@@ -89,7 +89,7 @@ In order to use this library, just add it as a dependency:
 
 ```ini
 [dependencies]
-ci_info = "^0.14.16"
+ci_info = "^0.14.17"
 ```
 
 There is optional `serde` support that can be enabled via the `serde-1` feature:
