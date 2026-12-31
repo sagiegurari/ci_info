@@ -17,6 +17,21 @@ fn get_agola() {
 }
 
 #[test]
+fn get_alpic() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("ALPIC_HOST".to_string()),
+        pr_env: None,
+        branch_name_env: None,
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::Alpic);
+    assert_eq!(info.name.unwrap(), "Alpic");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
 fn get_appcenter() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("APPCENTER_BUILD_ID".to_string()),
@@ -286,6 +301,21 @@ fn get_pr2_buildkite() {
 }
 
 #[test]
+fn get_capawesome_cloud() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("CAPAWESOME_CLOUD".to_string()),
+        pr_env: None,
+        branch_name_env: Some("CI_GIT_REFERENCE".to_string()),
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::CapawesomeCloud);
+    assert_eq!(info.name.unwrap(), "Capawesome Cloud");
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
+}
+
+#[test]
 fn get_no_pr_circle_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CIRCLECI".to_string()),
@@ -342,6 +372,36 @@ fn get_pr_cirrus_ci() {
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::CirrusCI);
     assert_eq!(info.name.unwrap(), "Cirrus CI");
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
+}
+
+#[test]
+fn get_cloudflare_pages() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("CF_PAGES".to_string()),
+        pr_env: None,
+        branch_name_env: Some("CF_PAGES_BRANCH".to_string()),
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::CloudflarePages);
+    assert_eq!(info.name.unwrap(), "Cloudflare Pages");
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
+}
+
+#[test]
+fn get_cloudflare_workers() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("WORKERS_CI".to_string()),
+        pr_env: None,
+        branch_name_env: Some("WORKERS_CI_BRANCH".to_string()),
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::CloudflareWorkers);
+    assert_eq!(info.name.unwrap(), "Cloudflare Workers");
     assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
@@ -519,6 +579,21 @@ fn get_earthly() {
     assert!(info.pr.is_none());
     assert_eq!(info.vendor.unwrap(), Vendor::EARTHLY);
     assert_eq!(info.name.unwrap(), "Earthly");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_expo_application_services() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("EAS_BUILD".to_string()),
+        pr_env: None,
+        branch_name_env: None,
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::ExpoApplicationServices);
+    assert_eq!(info.name.unwrap(), "Expo Application Services");
     assert!(info.branch_name.is_none());
 }
 
@@ -1037,6 +1112,21 @@ fn get_pr_prow_ci() {
 }
 
 #[test]
+fn get_releasehub() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("RELEASE_BUILD_ID".to_string()),
+        pr_env: None,
+        branch_name_env: None,
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::ReleaseHub);
+    assert_eq!(info.name.unwrap(), "ReleaseHub");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
 fn get_no_pr_render_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("RENDER".to_string()),
@@ -1085,6 +1175,21 @@ fn get_pr_render_ci() {
     assert_eq!(info.vendor.unwrap(), Vendor::Render);
     assert_eq!(info.name.unwrap(), "Render");
     assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_rwx() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("RWX".to_string()),
+        pr_env: None,
+        branch_name_env: Some("RWX_GIT_REF_NAME".to_string()),
+    });
+
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::RWX);
+    assert_eq!(info.name.unwrap(), "RWX");
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]

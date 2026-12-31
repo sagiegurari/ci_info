@@ -15,6 +15,13 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             branch_name_env: Some("AGOLA_GIT_BRANCH".to_string()),
         },
         VendorConfig {
+            name: "Alpic".to_string(),
+            vendor: Vendor::Alpic,
+            ci_env: EnvValue::Exists("ALPIC_HOST".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        VendorConfig {
             name: "AppCenter".to_string(),
             vendor: Vendor::AppCenter,
             ci_env: EnvValue::Exists("APPCENTER_BUILD_ID".to_string()),
@@ -93,6 +100,13 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             branch_name_env: None,
         },
         VendorConfig {
+            name: "Capawesome Cloud".to_string(),
+            vendor: Vendor::CapawesomeCloud,
+            ci_env: EnvValue::Exists("CAPAWESOME_CLOUD".to_string()),
+            pr_env: None,
+            branch_name_env: Some("CI_GIT_REFERENCE".to_string()),
+        },
+        VendorConfig {
             name: "CircleCI".to_string(),
             vendor: Vendor::CircleCI,
             ci_env: EnvValue::Exists("CIRCLECI".to_string()),
@@ -105,6 +119,20 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             ci_env: EnvValue::Exists("CIRRUS_CI".to_string()),
             pr_env: Some(EnvValue::Exists("CIRRUS_PR".to_string())),
             branch_name_env: Some("CIRRUS_BRANCH".to_string()),
+        },
+        VendorConfig {
+            name: "Cloudflare Pages".to_string(),
+            vendor: Vendor::CloudflarePages,
+            ci_env: EnvValue::Exists("CF_PAGES".to_string()),
+            pr_env: None,
+            branch_name_env: Some("CF_PAGES_BRANCH".to_string()),
+        },
+        VendorConfig {
+            name: "Cloudflare Workers".to_string(),
+            vendor: Vendor::CloudflareWorkers,
+            ci_env: EnvValue::Exists("WORKERS_CI".to_string()),
+            pr_env: None,
+            branch_name_env: Some("WORKERS_CI_BRANCH".to_string()),
         },
         VendorConfig {
             name: "Codefresh".to_string(),
@@ -151,6 +179,13 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             name: "Earthly".to_string(),
             vendor: Vendor::EARTHLY,
             ci_env: EnvValue::Exists("EARTHLY_CI".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        VendorConfig {
+            name: "Expo Application Services".to_string(),
+            vendor: Vendor::ExpoApplicationServices,
+            ci_env: EnvValue::Exists("EAS_BUILD".to_string()),
             pr_env: None,
             branch_name_env: None,
         },
@@ -289,6 +324,13 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             branch_name_env: Some("PULL_BASE_REF".to_string()),
         },
         VendorConfig {
+            name: "ReleaseHub".to_string(),
+            vendor: Vendor::ReleaseHub,
+            ci_env: EnvValue::Exists("RELEASE_BUILD_ID".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        VendorConfig {
             name: "Render".to_string(),
             vendor: Vendor::Render,
             ci_env: EnvValue::Exists("RENDER".to_string()),
@@ -297,6 +339,13 @@ pub(crate) fn create() -> Vec<VendorConfig> {
                 "true".to_string(),
             )),
             branch_name_env: None,
+        },
+        VendorConfig {
+            name: "RWX".to_string(),
+            vendor: Vendor::RWX,
+            ci_env: EnvValue::Exists("RWX".to_string()),
+            pr_env: None,
+            branch_name_env: Some("RWX_GIT_REF_NAME".to_string()),
         },
         VendorConfig {
             name: "Sail CI".to_string(),

@@ -1,5 +1,15 @@
 ## CHANGELOG
 
+### v0.14.17 (2026-12-31)
+
+* Add support for Alpic
+* Add support for Capawesome Cloud
+* Add support for Cloudflare Pages
+* Add support for Cloudflare Workers
+* Add support for Expo Application Services
+* Add support for ReleaseHub
+* Add support for RWX
+
 ### v0.14.16 (2026-12-28)
 
 * Maintenance - Upgrade dependencies
