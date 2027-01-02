@@ -1,5 +1,17 @@
 ## CHANGELOG
 
+### v0.14.18 (2027-01-02)
+
+* Add support for Acquia
+* Add support for Continua CI
+* Add support for Nx Cloud
+* Add support for Platform.sh
+* Add PR detection for Agola, Appcircle, AWS CodeBuild, Bamboo, Codefresh and Flow CI
+* Fix PR detection for Screwdriver and Vela
+* Add branch name detection for Buildkite, Drone, GitHub Actions and Vercel
+* Add generic CI detection via BUILD_ID, CI_APP_ID, CI_BUILD_ID, CI_BUILD_NUMBER and CI_NAME
+* Support disabling CI detection via CI=false
+
 ### v0.14.17 (2026-12-31)
 
 * Add support for Alpic

@@ -17,6 +17,8 @@
 This library main goal is to provide development/build tools such as [cargo-make](https://sagiegurari.github.io/cargo-make/) the needed information on the current CI environment.<br>
 Inspired by the [ci-info](https://github.com/watson/ci-info) npm module.
 
+To disable CI detection, set the `CI` environment variable to `false` (`CI=false`).
+
 <a name="usage"></a>
 ## Usage
 Simply include the library and invoke the get function to pull all info as follows:
@@ -89,7 +91,7 @@ In order to use this library, just add it as a dependency:
 
 ```ini
 [dependencies]
-ci_info = "^0.14.17"
+ci_info = "^0.14.18"
 ```
 
 There is optional `serde` support that can be enabled via the `serde-1` feature:
