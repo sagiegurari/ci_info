@@ -98,12 +98,19 @@ fn get_pr_appveyor() {
 fn get_aws_codebuild() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CODEBUILD_BUILD_ARN".to_string()),
-        pr_env: None,
+        pr_env: Some(EnvValue::AnyValue(
+            "CODEBUILD_WEBHOOK_EVENT".to_string(),
+            vec![
+                "PULL_REQUEST_CREATED".to_string(),
+                "PULL_REQUEST_UPDATED".to_string(),
+                "PULL_REQUEST_REOPENED".to_string(),
+            ],
+        )),
         branch_name_env: None,
     });
 
     assert!(info.ci);
-    assert!(info.pr.is_none());
+    assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::AWSCodeBuild);
     assert_eq!(info.name.unwrap(), "AWS CodeBuild");
     assert!(info.branch_name.is_none());
@@ -262,14 +269,14 @@ fn get_no_pr_buildkite() {
             "BUILDKITE_PULL_REQUEST".to_string(),
             "false".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["BUILDKITE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Buildkite);
     assert_eq!(info.name.unwrap(), "Buildkite");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -280,14 +287,14 @@ fn get_pr_buildkite() {
             "BUILDKITE_PULL_REQUEST".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["BUILDKITE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Buildkite);
     assert_eq!(info.name.unwrap(), "Buildkite");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -302,7 +309,7 @@ fn get_pr2_buildkite() {
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Buildkite);
     assert_eq!(info.name.unwrap(), "Buildkite");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -429,7 +436,10 @@ fn get_no_pr_codefresh() {
 fn get_pr_codefresh() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CF_BUILD_ID".to_string()),
-        pr_env: Some(EnvValue::Exists("CF_PULL_REQUEST_ID".to_string())),
+        pr_env: Some(EnvValue::AnyExists(vec![
+            "CF_PULL_REQUEST_NUMBER".to_string(),
+            "CF_PULL_REQUEST_ID".to_string(),
+        ])),
         branch_name_env: Some(vec!["CF_BRANCH".to_string()]),
     });
 
@@ -511,14 +521,14 @@ fn get_no_pr_drone() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("DRONE".to_string()),
         pr_env: None,
-        branch_name_env: None,
+        branch_name_env: Some(vec!["DRONE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Drone);
     assert_eq!(info.name.unwrap(), "Drone");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -529,14 +539,14 @@ fn get_no_pr2_drone() {
             "DRONE_BUILD_EVENT".to_string(),
             "test".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["DRONE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Drone);
     assert_eq!(info.name.unwrap(), "Drone");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -547,14 +557,14 @@ fn get_pr_drone() {
             "DRONE_BUILD_EVENT".to_string(),
             "pull_request".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["DRONE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Drone);
     assert_eq!(info.name.unwrap(), "Drone");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -606,12 +616,14 @@ fn get_expo_application_services() {
 fn get_flow_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("FLOWCI_JOB_BUILD_NUM".to_string()),
-        pr_env: None,
+        pr_env: Some(EnvValue::Exists(
+            "FLOWCI_GIT_PR_NUMBER".to_string(),
+        )),
         branch_name_env: Some(vec!["FLOWCI_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
-    assert!(info.pr.is_none());
+    assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::FlowCI);
     assert_eq!(info.name.unwrap(), "Flow CI");
     assert_eq!(info.branch_name.unwrap(), "mock_branch");
@@ -637,14 +649,17 @@ fn get_no_pr_github_actions() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("GITHUB_ACTIONS".to_string()),
         pr_env: None,
-        branch_name_env: None,
+        branch_name_env: Some(vec![
+            "GITHUB_HEAD_REF".to_string(),
+            "GITHUB_REF_NAME".to_string(),
+        ]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::GitHubActions);
     assert_eq!(info.name.unwrap(), "GitHub Actions");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -655,14 +670,17 @@ fn get_no_pr2_github_actions() {
             "GITHUB_EVENT_NAME".to_string(),
             "test".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec![
+            "GITHUB_HEAD_REF".to_string(),
+            "GITHUB_REF_NAME".to_string(),
+        ]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::GitHubActions);
     assert_eq!(info.name.unwrap(), "GitHub Actions");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -673,14 +691,17 @@ fn get_pr_github_actions() {
             "GITHUB_EVENT_NAME".to_string(),
             "pull_request".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec![
+            "GITHUB_HEAD_REF".to_string(),
+            "GITHUB_REF_NAME".to_string(),
+        ]),
     });
 
     assert!(info.ci);
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::GitHubActions);
     assert_eq!(info.name.unwrap(), "GitHub Actions");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -1471,7 +1492,7 @@ fn get_pr_vela() {
         ci_env: EnvValue::Exists("VELA_BUILD_NUMBER".to_string()),
         pr_env: Some(EnvValue::Value(
             "VELA_PULL_REQUEST".to_string(),
-            "123".to_string(),
+            "1".to_string(),
         )),
 
         branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
@@ -1492,14 +1513,14 @@ fn get_pr_vercel() {
             "VERCEL_GIT_PULL_REQUEST_ID".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["VERCEL_GIT_COMMIT_REF".to_string()]),
     });
 
     assert!(info.ci);
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Vercel);
     assert_eq!(info.name.unwrap(), "Vercel");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -1510,14 +1531,14 @@ fn get_pr_vercel2() {
             "VERCEL_GIT_PULL_REQUEST_ID".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: None,
+        branch_name_env: Some(vec!["VERCEL_GIT_COMMIT_REF".to_string()]),
     });
 
     assert!(info.ci);
     assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Vercel);
     assert_eq!(info.name.unwrap(), "Vercel");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -1525,14 +1546,14 @@ fn get_no_pr_vercel() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("NOW_BUILDER".to_string()),
         pr_env: None,
-        branch_name_env: None,
+        branch_name_env: Some(vec!["VERCEL_GIT_COMMIT_REF".to_string()]),
     });
 
     assert!(info.ci);
     assert!(!info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Vercel);
     assert_eq!(info.name.unwrap(), "Vercel");
-    assert!(info.branch_name.is_none());
+    assert_eq!(info.branch_name.unwrap(), "mock_branch");
 }
 
 #[test]
@@ -1689,6 +1710,113 @@ fn get_ci_unknown_3() {
     assert!(info.vendor.is_none());
     assert!(info.name.is_none());
     assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_acquia() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::AllExists(vec![
+            "PIPELINE_ENV".to_string(),
+            "PIPELINE_CLOUD_REALM".to_string(),
+        ]),
+        pr_env: None,
+        branch_name_env: None,
+    });
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::Acquia);
+    assert_eq!(info.name.unwrap(), "Acquia");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_continua_ci() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("ContinuaCI.Version".to_string()),
+        pr_env: None,
+        branch_name_env: None,
+    });
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::ContinuaCI);
+    assert_eq!(info.name.unwrap(), "Continua CI");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_pr_nx_cloud() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("NX_CLOUD_CI".to_string()),
+        pr_env: Some(EnvValue::Value(
+            "NX_CLOUD_EVENT_NAME".to_string(),
+            "pull_request".to_string(),
+        )),
+        branch_name_env: None,
+    });
+    assert!(info.ci);
+    assert!(info.pr.unwrap());
+    assert_eq!(info.vendor.unwrap(), Vendor::NxCloud);
+    assert_eq!(info.name.unwrap(), "Nx Cloud");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_platform_sh() {
+    let info = get_with_env(TestVendorConfig {
+        ci_env: EnvValue::Exists("PLATFORM_APPLICATION".to_string()),
+        pr_env: None,
+        branch_name_env: None,
+    });
+    assert!(info.ci);
+    assert!(info.pr.is_none());
+    assert_eq!(info.vendor.unwrap(), Vendor::PlatformSh);
+    assert_eq!(info.name.unwrap(), "Platform.sh");
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_ci_unknown_generic_envs() {
+    for key in ["BUILD_ID", "CI_APP_ID", "CI_BUILD_ID", "CI_BUILD_NUMBER", "CI_NAME"] {
+        let info = get_with_env(TestVendorConfig {
+            ci_env: EnvValue::Exists(key.to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        });
+        assert!(info.ci);
+        assert!(info.vendor.is_none());
+        assert!(info.name.is_none());
+    }
+}
+
+#[test]
+fn get_ci_false_bypasses_detection() {
+    let info = get_with_env_pairs(
+        TestVendorConfig {
+            ci_env: EnvValue::Exists("GITHUB_ACTIONS".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        vec![("CI", "false")],
+    );
+    assert!(!info.ci);
+    assert!(info.pr.is_none());
+    assert!(info.vendor.is_none());
+    assert!(info.name.is_none());
+    assert!(info.branch_name.is_none());
+}
+
+#[test]
+fn get_github_branch_fallback() {
+    let info = get_with_env_pairs(
+        TestVendorConfig {
+            ci_env: EnvValue::Exists("GITHUB_ACTIONS".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        vec![("GITHUB_REF_NAME", "fallback_branch")],
+    );
+    assert!(info.ci);
+    assert_eq!(info.branch_name.unwrap(), "fallback_branch");
 }
 
 #[test]
