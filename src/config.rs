@@ -415,8 +415,7 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             pr_env: Some(EnvValue::NotEqual(
                 "SD_PULL_REQUEST".to_string(),
                 "false".to_string(),
-            ))
-            branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
+            )),            branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
         },
         VendorConfig {
             name: "Semaphore".to_string(),
@@ -470,15 +469,14 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             pr_env: Some(EnvValue::Value(
                 "VELA_PULL_REQUEST".to_string(),
                 "1".to_string(),
-            ))
-            branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
+            )),            branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
         },
         VendorConfig {
             name: "Vercel".to_string(),
             vendor: Vendor::Vercel,
             ci_env: EnvValue::AnyExists(vec!["NOW_BUILDER".to_string(), "VERCEL".to_string()]),
             pr_env: Some(EnvValue::Exists("VERCEL_GIT_PULL_REQUEST_ID".to_string())),
-            branch_name_env: None,
+            branch_name_env: Some(vec!["VERCEL_GIT_COMMIT_REF".to_string()]),
         },
         VendorConfig {
             name: "Woodpecker CI".to_string(),
