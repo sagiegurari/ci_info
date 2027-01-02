@@ -1269,7 +1269,7 @@ fn get_no_pr2_screwdriver_ci() {
         ci_env: EnvValue::Exists("SCREWDRIVER".to_string()),
         pr_env: Some(EnvValue::Value(
             "SD_PULL_REQUEST".to_string(),
-            "".to_string(),
+            "false".to_string(),
         )),
         branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
     });
