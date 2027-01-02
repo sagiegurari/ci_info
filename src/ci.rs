@@ -16,11 +16,16 @@ fn validate(env_info: &EnvValue) -> bool {
         EnvValue::AllExists(ref keys) => envmnt::is_all_exists(keys),
         EnvValue::AnyExists(ref keys) => envmnt::is_any_exists(keys),
         EnvValue::Value(ref key, ref value) => envmnt::is_equal(key, value),
-        EnvValue::NotEqual(ref key, ref value) => !envmnt::is_equal(key, value),
+        EnvValue::NotEqual(ref key, ref value) => {
+            !envmnt::get_or(key, "").is_empty() && !envmnt::is_equal(key, value)
+        }
         EnvValue::Contains(ref key, ref value) => envmnt::contains_ignore_case(key, value),
         EnvValue::NotEmpty(ref key) => {
             let value = envmnt::get_or(key, "");
             !value.is_empty()
+        }
+        EnvValue::AnyValue(ref key, ref values) => {
+            values.iter().any(|value| envmnt::is_equal(key, value))
         }
     }
 }
@@ -28,6 +33,10 @@ fn validate(env_info: &EnvValue) -> bool {
 /// Loads and returns the CI info of the current environment.
 pub(crate) fn get() -> CiInfo {
     let mut info = CiInfo::new();
+
+    if envmnt::is_equal("CI", "false") {
+        return info;
+    }
     let vendor_config_list = config::create();
 
     for vendor_config in vendor_config_list.iter() {
@@ -54,15 +63,11 @@ pub(crate) fn get() -> CiInfo {
             };
 
             info.branch_name = match vendor_config.branch_name_env {
-                Some(ref env_key) => {
-                    let value = envmnt::get_or(env_key, "");
-
-                    if !value.is_empty() {
-                        Some(value.to_string())
-                    } else {
-                        None
-                    }
-                }
+                Some(ref env_keys) => env_keys
+                    .iter()
+                    .map(|env_key| envmnt::get_or(env_key, ""))
+                    .find(|value| !value.is_empty())
+                    .map(|value| value.to_string()),
                 None => None,
             };
 

@@ -110,7 +110,7 @@ fn validate_not_equal_not_exists() {
         "VALIDATE_NOT_EQUAL_NOT_EXISTS".to_string(),
         "test".to_string(),
     ));
-    assert!(output);
+    assert!(!output);
 }
 
 #[test]

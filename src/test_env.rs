@@ -18,11 +18,24 @@ pub(crate) struct TestVendorConfig {
     /// PR env var name
     pub(crate) pr_env: Option<EnvValue>,
     /// Branch name env var name
-    pub(crate) branch_name_env: Option<String>,
+    pub(crate) branch_name_env: Option<Vec<String>>,
 }
 
 pub(crate) fn get_with_env(test_config: TestVendorConfig) -> CiInfo {
     let _lock = setup_env(test_config);
+    crate::get()
+}
+
+pub(crate) fn get_with_env_pairs(
+    test_config: TestVendorConfig,
+    env_pairs: Vec<(&str, &str)>,
+) -> CiInfo {
+    let _lock = setup_env(test_config);
+
+    for (key, value) in env_pairs {
+        envmnt::set(key, value);
+    }
+
     crate::get()
 }
 

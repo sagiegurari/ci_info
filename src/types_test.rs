@@ -33,7 +33,7 @@ fn vendor_iter_count() {
 
     // Update this constant when adding or removing variants
     // This test will fail if Vendor enum changes, prompting developer to verify all changes
-    const EXPECTED_VARIANT_COUNT: usize = 58;
+    const EXPECTED_VARIANT_COUNT: usize = 62;
     let actual_count = Vendor::iter().count();
 
     assert_eq!(
