@@ -16,6 +16,7 @@ fn get_env_keys(env_info: &Option<EnvValue>) -> Vec<String> {
             EnvValue::NotEqual(ref key, ref _value) => vec![key.to_string()],
             EnvValue::Contains(ref key, ref _value) => vec![key.to_string()],
             EnvValue::NotEmpty(ref key) => vec![key.to_string()],
+            EnvValue::AnyValue(ref key, ref _values) => vec![key.to_string()],
         },
         None => vec![],
     }
@@ -29,8 +30,8 @@ pub(crate) fn clear_env(vendor_config_list: &Vec<VendorConfig>) {
         keys = get_env_keys(&vendor_config.pr_env);
         envmnt::remove_all(&keys);
 
-        if let Some(ref key) = vendor_config.branch_name_env {
-            envmnt::remove(key)
+        if let Some(ref keys) = vendor_config.branch_name_env {
+            envmnt::remove_all(keys)
         };
     }
 }
@@ -55,6 +56,9 @@ fn set_mock_env_key_value_pairs(env_info: &Option<EnvValue>, test_value: &str) {
             }
             EnvValue::Contains(ref key, ref value) => vec![(key.to_string(), value.to_string())],
             EnvValue::NotEmpty(ref key) => vec![(key.to_string(), test_value.to_string())],
+            EnvValue::AnyValue(ref key, ref values) => {
+                vec![(key.to_string(), values[0].to_string())]
+            }
         },
         None => vec![],
     };
@@ -67,8 +71,10 @@ fn set_mock_env_key_value_pairs(env_info: &Option<EnvValue>, test_value: &str) {
 pub(crate) fn set_env_for_config(vendor_config: &VendorConfig, branch_name: Option<String>) {
     set_mock_env_key_value_pairs(&Some(vendor_config.ci_env.clone()), "mock_ci");
     set_mock_env_key_value_pairs(&vendor_config.pr_env, "mock_pr");
-    if let Some(ref key) = vendor_config.branch_name_env {
-        envmnt::set(key, branch_name.unwrap_or("mock_branch".to_string()))
+    if let Some(ref keys) = vendor_config.branch_name_env {
+        if let Some(key) = keys.first() {
+            envmnt::set(key, branch_name.unwrap_or("mock_branch".to_string()))
+        }
     };
 }
 

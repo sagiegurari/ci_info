@@ -14,6 +14,8 @@ mod types_test;
 /// Supported vendors enum
 pub enum Vendor {
     /// CI vendor
+    Acquia,
+    /// CI vendor
     Agola,
     /// CI vendor
     Alpic,
@@ -54,6 +56,8 @@ pub enum Vendor {
     /// CI vendor
     Codeship,
     /// CI vendor
+    ContinuaCI,
+    /// CI vendor
     Drone,
     /// CI vendor
     DSARI,
@@ -93,6 +97,10 @@ pub enum Vendor {
     NetlifyCI,
     /// CI vendor
     Nevercode,
+    /// CI vendor
+    NxCloud,
+    /// CI vendor
+    PlatformSh,
     /// CI vendor
     Prow,
     /// CI vendor
@@ -147,6 +155,8 @@ pub(crate) enum EnvValue {
     Contains(String, String),
     /// Env value exists and not empty
     NotEmpty(String),
+    /// Env name and any of the provided values
+    AnyValue(String, Vec<String>),
 }
 
 /// Vendor detection info
@@ -161,7 +171,7 @@ pub(crate) struct VendorConfig {
     /// PR env var name
     pub(crate) pr_env: Option<EnvValue>,
     /// Branch name env var name
-    pub(crate) branch_name_env: Option<String>,
+    pub(crate) branch_name_env: Option<Vec<String>>,
 }
 
 #[cfg_attr(feature = "serde-1", derive(Serialize, Deserialize))]

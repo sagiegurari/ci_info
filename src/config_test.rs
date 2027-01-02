@@ -1,16 +1,16 @@
-use crate::test_env::{get_with_env, TestVendorConfig};
+use crate::test_env::{get_with_env, get_with_env_pairs, TestVendorConfig};
 use crate::types::{EnvValue, Vendor};
 
 #[test]
 fn get_agola() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("AGOLA_REPOSITORY_URL".to_string()),
-        pr_env: None,
-        branch_name_env: Some("AGOLA_GIT_BRANCH".to_string()),
+        pr_env: Some(EnvValue::Exists("AGOLA_PULL_REQUEST_ID".to_string())),
+        branch_name_env: Some(vec!["AGOLA_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
-    assert!(info.pr.is_none());
+    assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Agola);
     assert_eq!(info.name.unwrap(), "Agola");
     assert_eq!(info.branch_name.unwrap(), "mock_branch");
@@ -36,7 +36,7 @@ fn get_appcenter() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("APPCENTER_BUILD_ID".to_string()),
         pr_env: None,
-        branch_name_env: Some("APPCENTER_BRANCH".to_string()),
+        branch_name_env: Some(vec!["APPCENTER_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -50,12 +50,15 @@ fn get_appcenter() {
 fn get_appcircle() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("AC_APPCIRCLE".to_string()),
-        pr_env: None,
-        branch_name_env: Some("AC_GIT_BRANCH".to_string()),
+        pr_env: Some(EnvValue::NotEqual(
+            "AC_GIT_PR".to_string(),
+            "false".to_string(),
+        )),
+        branch_name_env: Some(vec!["AC_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
-    assert!(info.pr.is_none());
+    assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::AppCircle);
     assert_eq!(info.name.unwrap(), "AppCircle");
     assert_eq!(info.branch_name.unwrap(), "mock_branch");
@@ -66,7 +69,7 @@ fn get_no_pr_appveyor() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("APPVEYOR".to_string()),
         pr_env: None,
-        branch_name_env: Some("APPVEYOR_REPO_BRANCH".to_string()),
+        branch_name_env: Some(vec!["APPVEYOR_REPO_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -81,7 +84,7 @@ fn get_pr_appveyor() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("APPVEYOR".to_string()),
         pr_env: Some(EnvValue::Exists("APPVEYOR_PULL_REQUEST_NUMBER".to_string())),
-        branch_name_env: Some("APPVEYOR_REPO_BRANCH".to_string()),
+        branch_name_env: Some(vec!["APPVEYOR_REPO_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -114,7 +117,7 @@ fn get_no_pr_azure_piplines() {
             "BUILD_REASON".to_string(),
             "Test".to_string(),
         )),
-        branch_name_env: Some("BUILD_SOURCEBRANCHNAME".to_string()),
+        branch_name_env: Some(vec!["BUILD_SOURCEBRANCHNAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -132,7 +135,7 @@ fn get_pr_azure_piplines() {
             "BUILD_REASON".to_string(),
             "PullRequest".to_string(),
         )),
-        branch_name_env: Some("BUILD_SOURCEBRANCHNAME".to_string()),
+        branch_name_env: Some(vec!["BUILD_SOURCEBRANCHNAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -146,12 +149,14 @@ fn get_pr_azure_piplines() {
 fn get_bamboo() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("bamboo_planKey".to_string()),
-        pr_env: None,
+        pr_env: Some(EnvValue::Exists(
+            "bamboo_repository_pr_key".to_string(),
+        )),
         branch_name_env: None,
     });
 
     assert!(info.ci);
-    assert!(info.pr.is_none());
+    assert!(info.pr.unwrap());
     assert_eq!(info.vendor.unwrap(), Vendor::Bamboo);
     assert_eq!(info.name.unwrap(), "Bamboo");
     assert!(info.branch_name.is_none());
@@ -162,7 +167,7 @@ fn get_no_pr_bitbucket_piplines() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("BITBUCKET_COMMIT".to_string()),
         pr_env: None,
-        branch_name_env: Some("BITBUCKET_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BITBUCKET_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -177,7 +182,7 @@ fn get_pr_bitbucket_piplines() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("BITBUCKET_COMMIT".to_string()),
         pr_env: Some(EnvValue::Exists("BITBUCKET_PR_ID".to_string())),
-        branch_name_env: Some("BITBUCKET_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BITBUCKET_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -192,7 +197,7 @@ fn get_no_pr_bitrise() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("BITRISE_IO".to_string()),
         pr_env: None,
-        branch_name_env: Some("BITRISE_GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BITRISE_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -207,7 +212,7 @@ fn get_pr_bitrise() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("BITRISE_IO".to_string()),
         pr_env: Some(EnvValue::Exists("BITRISE_PULL_REQUEST".to_string())),
-        branch_name_env: Some("BITRISE_GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BITRISE_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -222,7 +227,7 @@ fn get_no_pr_buddy() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("BUDDY_WORKSPACE_ID".to_string()),
         pr_env: None,
-        branch_name_env: Some("BUDDY_EXECUTION_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BUDDY_EXECUTION_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -239,7 +244,7 @@ fn get_pr_buddy() {
         pr_env: Some(EnvValue::Exists(
             "BUDDY_EXECUTION_PULL_REQUEST_ID".to_string(),
         )),
-        branch_name_env: Some("BUDDY_EXECUTION_BRANCH".to_string()),
+        branch_name_env: Some(vec!["BUDDY_EXECUTION_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -305,7 +310,7 @@ fn get_capawesome_cloud() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CAPAWESOME_CLOUD".to_string()),
         pr_env: None,
-        branch_name_env: Some("CI_GIT_REFERENCE".to_string()),
+        branch_name_env: Some(vec!["CI_GIT_REFERENCE".to_string()]),
     });
 
     assert!(info.ci);
@@ -320,7 +325,7 @@ fn get_no_pr_circle_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CIRCLECI".to_string()),
         pr_env: None,
-        branch_name_env: Some("CIRCLE_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CIRCLE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -335,7 +340,7 @@ fn get_pr_circle_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CIRCLECI".to_string()),
         pr_env: Some(EnvValue::Exists("CIRCLE_PULL_REQUEST".to_string())),
-        branch_name_env: Some("CIRCLE_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CIRCLE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -350,7 +355,7 @@ fn get_no_pr_cirrus_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CIRRUS_CI".to_string()),
         pr_env: None,
-        branch_name_env: Some("CIRRUS_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CIRRUS_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -365,7 +370,7 @@ fn get_pr_cirrus_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CIRRUS_CI".to_string()),
         pr_env: Some(EnvValue::Exists("CIRRUS_PR".to_string())),
-        branch_name_env: Some("CIRRUS_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CIRRUS_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -380,7 +385,7 @@ fn get_cloudflare_pages() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CF_PAGES".to_string()),
         pr_env: None,
-        branch_name_env: Some("CF_PAGES_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CF_PAGES_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -395,7 +400,7 @@ fn get_cloudflare_workers() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("WORKERS_CI".to_string()),
         pr_env: None,
-        branch_name_env: Some("WORKERS_CI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["WORKERS_CI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -410,7 +415,7 @@ fn get_no_pr_codefresh() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CF_BUILD_ID".to_string()),
         pr_env: None,
-        branch_name_env: Some("CF_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CF_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -425,7 +430,7 @@ fn get_pr_codefresh() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CF_BUILD_ID".to_string()),
         pr_env: Some(EnvValue::Exists("CF_PULL_REQUEST_ID".to_string())),
-        branch_name_env: Some("CF_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CF_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -440,7 +445,7 @@ fn get_no_pr_codemagic() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CM_BUILD_ID".to_string()),
         pr_env: None,
-        branch_name_env: Some("CM_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CM_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -458,7 +463,7 @@ fn get_no_pr2_codemagic() {
             "CF_PULL_REQUEST_ID".to_string(),
             "test".to_string(),
         )),
-        branch_name_env: Some("CM_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CM_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -476,7 +481,7 @@ fn get_pr_codemagic() {
             "CM_PULL_REQUEST".to_string(),
             "true".to_string(),
         )),
-        branch_name_env: Some("CM_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CM_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -491,7 +496,7 @@ fn get_codeship() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Value("CI_NAME".to_string(), "codeship".to_string()),
         pr_env: None,
-        branch_name_env: Some("CI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -602,7 +607,7 @@ fn get_flow_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("FLOWCI_JOB_BUILD_NUM".to_string()),
         pr_env: None,
-        branch_name_env: Some("FLOWCI_GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["FLOWCI_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -683,7 +688,7 @@ fn get_no_pr_gitlab_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("GITLAB_CI".to_string()),
         pr_env: None,
-        branch_name_env: Some("CI_COMMIT_REF_NAME".to_string()),
+        branch_name_env: Some(vec!["CI_COMMIT_REF_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -698,7 +703,7 @@ fn get_pr_gitlab_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("GITLAB_CI".to_string()),
         pr_env: Some(EnvValue::Exists("CI_MERGE_REQUEST_ID".to_string())),
-        branch_name_env: Some("CI_COMMIT_REF_NAME".to_string()),
+        branch_name_env: Some(vec!["CI_COMMIT_REF_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -773,7 +778,7 @@ fn get_heroku() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Value("NODE".to_string(), "/app/.heroku/node/bin/node".to_string()),
         pr_env: None,
-        branch_name_env: Some("HEROKU_TEST_RUN_BRANCH".to_string()),
+        branch_name_env: Some(vec!["HEROKU_TEST_RUN_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -799,7 +804,7 @@ fn get_hudson() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("HUDSON_URL".to_string()),
         pr_env: None,
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -814,7 +819,7 @@ fn get_no_pr_jenkins() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::AllExists(vec!["JENKINS_URL".to_string(), "BUILD_ID".to_string()]),
         pr_env: None,
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -851,7 +856,7 @@ fn get_pr_jenkins() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::AllExists(vec!["JENKINS_URL".to_string(), "BUILD_ID".to_string()]),
         pr_env: Some(EnvValue::Exists("ghprbPullId".to_string())),
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -866,7 +871,7 @@ fn get_pr2_jenkins() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::AllExists(vec!["JENKINS_URL".to_string(), "BUILD_ID".to_string()]),
         pr_env: Some(EnvValue::Exists("CHANGE_ID".to_string())),
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -884,7 +889,7 @@ fn get_no_pr_jenkinsx() {
             "BUILD_ID".to_string(),
         ]),
         pr_env: None,
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -924,7 +929,7 @@ fn get_pr_jenkinsx() {
             "BUILD_ID".to_string(),
         ]),
         pr_env: Some(EnvValue::Exists("PULL_NUMBER".to_string())),
-        branch_name_env: Some("BRANCH_NAME".to_string()),
+        branch_name_env: Some(vec!["BRANCH_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -939,7 +944,7 @@ fn get_no_pr_layer_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("LAYERCI".to_string()),
         pr_env: None,
-        branch_name_env: Some("LAYERCI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["LAYERCI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -954,7 +959,7 @@ fn get_pr_layer_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("LAYERCI".to_string()),
         pr_env: Some(EnvValue::Exists("LAYERCI_PULL_REQUEST".to_string())),
-        branch_name_env: Some("LAYERCI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["LAYERCI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -987,7 +992,7 @@ fn get_no_pr_netlify_ci() {
             "PULL_REQUEST".to_string(),
             "false".to_string(),
         )),
-        branch_name_env: Some("BRANCH".to_string()),
+        branch_name_env: Some(vec!["BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1005,7 +1010,7 @@ fn get_pr_netlify_ci() {
             "PULL_REQUEST".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: Some("BRANCH".to_string()),
+        branch_name_env: Some(vec!["BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1020,7 +1025,7 @@ fn get_pr2_netlify_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Value("NETLIFY".to_string(), "true".to_string()),
         pr_env: None,
-        branch_name_env: Some("BRANCH".to_string()),
+        branch_name_env: Some(vec!["BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1038,7 +1043,7 @@ fn get_no_pr_nevercode_ci() {
             "NEVERCODE_PULL_REQUEST".to_string(),
             "false".to_string(),
         )),
-        branch_name_env: Some("NEVERCODE_BRANCH".to_string()),
+        branch_name_env: Some(vec!["NEVERCODE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1056,7 +1061,7 @@ fn get_pr_nevercode_ci() {
             "NEVERCODE_PULL_REQUEST".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: Some("NEVERCODE_BRANCH".to_string()),
+        branch_name_env: Some(vec!["NEVERCODE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1071,7 +1076,7 @@ fn get_pr2_nevercode_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("NEVERCODE".to_string()),
         pr_env: None,
-        branch_name_env: Some("NEVERCODE_BRANCH".to_string()),
+        branch_name_env: Some(vec!["NEVERCODE_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1086,7 +1091,7 @@ fn get_no_pr_prow_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("PROW_JOB_ID".to_string()),
         pr_env: None,
-        branch_name_env: Some("PULL_BASE_REF".to_string()),
+        branch_name_env: Some(vec!["PULL_BASE_REF".to_string()]),
     });
 
     assert!(info.ci);
@@ -1101,7 +1106,7 @@ fn get_pr_prow_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("PROW_JOB_ID".to_string()),
         pr_env: Some(EnvValue::Value("PULL_NUMBER".to_string(), "5".to_string())),
-        branch_name_env: Some("PULL_BASE_REF".to_string()),
+        branch_name_env: Some(vec!["PULL_BASE_REF".to_string()]),
     });
 
     assert!(info.ci);
@@ -1182,7 +1187,7 @@ fn get_rwx() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("RWX".to_string()),
         pr_env: None,
-        branch_name_env: Some("RWX_GIT_REF_NAME".to_string()),
+        branch_name_env: Some(vec!["RWX_GIT_REF_NAME".to_string()]),
     });
 
     assert!(info.ci);
@@ -1227,7 +1232,7 @@ fn get_no_pr_screwdriver_ci() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("SCREWDRIVER".to_string()),
         pr_env: None,
-        branch_name_env: Some("GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1245,7 +1250,7 @@ fn get_no_pr2_screwdriver_ci() {
             "SD_PULL_REQUEST".to_string(),
             "".to_string(),
         )),
-        branch_name_env: Some("GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1263,7 +1268,7 @@ fn get_pr_screwdriver_ci() {
             "SD_PULL_REQUEST".to_string(),
             "1".to_string(),
         )),
-        branch_name_env: Some("GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1278,7 +1283,7 @@ fn get_no_pr_semaphore() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("SEMAPHORE".to_string()),
         pr_env: None,
-        branch_name_env: Some("SEMAPHORE_GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["SEMAPHORE_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1293,7 +1298,7 @@ fn get_pr_semaphore() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("SEMAPHORE".to_string()),
         pr_env: Some(EnvValue::Exists("PULL_REQUEST_NUMBER".to_string())),
-        branch_name_env: Some("SEMAPHORE_GIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["SEMAPHORE_GIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1402,7 +1407,7 @@ fn get_no_pr_travis() {
             "TRAVIS_PULL_REQUEST".to_string(),
             "false".to_string(),
         )),
-        branch_name_env: Some("TRAVIS_BRANCH".to_string()),
+        branch_name_env: Some(vec!["TRAVIS_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1420,7 +1425,7 @@ fn get_pr_travis() {
             "TRAVIS_PULL_REQUEST".to_string(),
             "123".to_string(),
         )),
-        branch_name_env: Some("TRAVIS_BRANCH".to_string()),
+        branch_name_env: Some(vec!["TRAVIS_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1435,7 +1440,7 @@ fn get_pr2_travis() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("TRAVIS".to_string()),
         pr_env: None,
-        branch_name_env: Some("TRAVIS_BRANCH".to_string()),
+        branch_name_env: Some(vec!["TRAVIS_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1450,7 +1455,7 @@ fn get_no_pr_vela() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("VELA_BUILD_NUMBER".to_string()),
         pr_env: None,
-        branch_name_env: Some("VELA_BUILD_BRANCH".to_string()),
+        branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1469,7 +1474,7 @@ fn get_pr_vela() {
             "123".to_string(),
         )),
 
-        branch_name_env: Some("VELA_BUILD_BRANCH".to_string()),
+        branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1535,7 +1540,7 @@ fn get_no_pr_woodpecker() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Value("CI".to_string(), "woodpecker".to_string()),
         pr_env: None,
-        branch_name_env: Some("CI_COMMIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_COMMIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1553,7 +1558,7 @@ fn get_no_pr2_woodpecker() {
             "CI_COMMIT_PULL_REQUEST".to_string(),
             "".to_string(),
         )),
-        branch_name_env: Some("CI_COMMIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_COMMIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1568,7 +1573,7 @@ fn get_pr_woodpecker() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Value("CI".to_string(), "woodpecker".to_string()),
         pr_env: Some(EnvValue::NotEmpty("CI_COMMIT_PULL_REQUEST".to_string())),
-        branch_name_env: Some("CI_COMMIT_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_COMMIT_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1583,7 +1588,7 @@ fn get_no_pr_xcode_cloud() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CI_XCODE_PROJECT".to_string()),
         pr_env: None,
-        branch_name_env: Some("CI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1601,7 +1606,7 @@ fn get_no_pr2_xcode_cloud() {
             "CI_PULL_REQUEST_NUMBER".to_string(),
             "".to_string(),
         )),
-        branch_name_env: Some("CI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
@@ -1616,7 +1621,7 @@ fn get_pr_xcode_cloud() {
     let info = get_with_env(TestVendorConfig {
         ci_env: EnvValue::Exists("CI_XCODE_PROJECT".to_string()),
         pr_env: Some(EnvValue::NotEmpty("CI_PULL_REQUEST_NUMBER".to_string())),
-        branch_name_env: Some("CI_BRANCH".to_string()),
+        branch_name_env: Some(vec!["CI_BRANCH".to_string()]),
     });
 
     assert!(info.ci);
