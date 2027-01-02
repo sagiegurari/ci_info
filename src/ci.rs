@@ -17,7 +17,7 @@ fn validate(env_info: &EnvValue) -> bool {
         EnvValue::AnyExists(ref keys) => envmnt::is_any_exists(keys),
         EnvValue::Value(ref key, ref value) => envmnt::is_equal(key, value),
         EnvValue::NotEqual(ref key, ref value) => {
-            envmnt::exists(key) && !envmnt::is_equal(key, value)
+            !envmnt::get_or(key, "").is_empty() && !envmnt::is_equal(key, value)
         }
         EnvValue::Contains(ref key, ref value) => envmnt::contains_ignore_case(key, value),
         EnvValue::NotEmpty(ref key) => {
