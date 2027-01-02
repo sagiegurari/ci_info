@@ -198,7 +198,7 @@ pub(crate) fn create() -> Vec<VendorConfig> {
                 "DRONE_BUILD_EVENT".to_string(),
                 "pull_request".to_string(),
             )),
-            branch_name_env: None,
+            branch_name_env: Some(vec!["DRONE_BRANCH".to_string()]),
         },
         VendorConfig {
             name: "dsari".to_string(),
@@ -225,7 +225,9 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             name: "Flow CI".to_string(),
             vendor: Vendor::FlowCI,
             ci_env: EnvValue::Exists("FLOWCI_JOB_BUILD_NUM".to_string()),
-            pr_env: None,
+            pr_env: Some(EnvValue::Exists(
+                "FLOWCI_GIT_PR_NUMBER".to_string(),
+            )),
             branch_name_env: Some(vec!["FLOWCI_GIT_BRANCH".to_string()]),
         },
         VendorConfig {
@@ -243,7 +245,10 @@ pub(crate) fn create() -> Vec<VendorConfig> {
                 "GITHUB_EVENT_NAME".to_string(),
                 "pull_request".to_string(),
             )),
-            branch_name_env: None,
+            branch_name_env: Some(vec![
+                "GITHUB_HEAD_REF".to_string(),
+                "GITHUB_REF_NAME".to_string(),
+            ]),
         },
         VendorConfig {
             name: "GitLab CI".to_string(),
@@ -349,6 +354,23 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             branch_name_env: Some(vec!["NEVERCODE_BRANCH".to_string()]),
         },
         VendorConfig {
+            name: "Nx Cloud".to_string(),
+            vendor: Vendor::NxCloud,
+            ci_env: EnvValue::Exists("NX_CLOUD_CI".to_string()),
+            pr_env: Some(EnvValue::Value(
+                "NX_CLOUD_EVENT_NAME".to_string(),
+                "pull_request".to_string(),
+            )),
+            branch_name_env: None,
+        },
+        VendorConfig {
+            name: "Platform.sh".to_string(),
+            vendor: Vendor::PlatformSh,
+            ci_env: EnvValue::Exists("PLATFORM_APPLICATION".to_string()),
+            pr_env: None,
+            branch_name_env: None,
+        },
+        VendorConfig {
             name: "Prow".to_string(),
             vendor: Vendor::Prow,
             ci_env: EnvValue::Exists("PROW_JOB_ID".to_string()),
@@ -390,7 +412,10 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             name: "Screwdriver".to_string(),
             vendor: Vendor::Screwdriver,
             ci_env: EnvValue::Exists("SCREWDRIVER".to_string()),
-            pr_env: Some(EnvValue::NotEmpty("SD_PULL_REQUEST".to_string())),
+            pr_env: Some(EnvValue::NotEqual(
+                "SD_PULL_REQUEST".to_string(),
+                "false".to_string(),
+            ))
             branch_name_env: Some(vec!["GIT_BRANCH".to_string()]),
         },
         VendorConfig {
@@ -442,7 +467,10 @@ pub(crate) fn create() -> Vec<VendorConfig> {
             name: "Vela".to_string(),
             vendor: Vendor::Vela,
             ci_env: EnvValue::Exists("VELA_BUILD_NUMBER".to_string()),
-            pr_env: Some(EnvValue::Exists("VELA_PULL_REQUEST".to_string())),
+            pr_env: Some(EnvValue::Value(
+                "VELA_PULL_REQUEST".to_string(),
+                "1".to_string(),
+            ))
             branch_name_env: Some(vec!["VELA_BUILD_BRANCH".to_string()]),
         },
         VendorConfig {
