@@ -506,7 +506,7 @@ pub(crate) fn create() -> Vec<VendorConfig> {
                 "CI".to_string(),
                 "CONTINUOUS_INTEGRATION".to_string(),
                 "BUILD_NUMBER".to_string(),
-                "RUN_ID".to_string(),
+                "RUN_ID".to_string(), "BUILD_ID".to_string(), "CI_APP_ID".to_string(), "CI_BUILD_ID".to_string(), "CI_BUILD_NUMBER".to_string(), "CI_NAME".to_string(),
             ]),
             pr_env: None,
             branch_name_env: None,
